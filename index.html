@@ -1,117 +1,112 @@
 <!DOCTYPE html>
 <html lang="hr" style="font-size: clamp(12px, 1vw, 40px);">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Battleships</title>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battleships</title>
 
-  <style type="text/tailwindcss">
-    @font-face {
-      font-family: "Milker";
-      src: url("milker/Milker.otf");
-    }
-  
-    @theme {
+    <style type="text/tailwindcss">
+      @font-face {
+        font-family: "Milker";
+        src: url("milker/Milker.otf");
+      }
+
+      @theme {
         --font-milker: "Milker", sans-serif;
-    }
-</style>
+      }
+      </style>
 
 
-  
-
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-</head>
-<body   style="background-image: url(background.png); background-size: cover; background-position: center;">
-  <div class="bg-gray-500 flex flex-row items-center justify-between px-5 border-b-gray-700 border-b-5 h-25">
-    <a href="index.html" id="home"><img src="home.png" alt="" class="h-16 w-16 rounded-full object-cover border-3 border-gray-700"></a>
-    
-    
-    <h1 class="md:text-5xl text-3xl text-gray-50 font-milker">Battleships</h1>
 
 
-    <div class="relative">
-      <button type="button" id="profileButton" class="cursor-pointer ">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+
+  <body   style="background-image: url(background.png); background-size: cover; background-position: center;">
+    <div class="bg-gray-500 flex flex-row items-center justify-between px-5 border-b-gray-700 border-b-5 h-25">
+      <a href="index.html" id="home"><img src="home.png" alt="" class="h-16 w-16 rounded-full object-cover border-3 border-gray-700"></a>
+
+      <h1 class="md:text-5xl text-3xl text-gray-50 font-milker">Battleships</h1>
+
+      <div class="relative">
+        <button type="button" id="profileButton" class="cursor-pointer ">
           <img src="profilepic.png" alt="profilepic" class="h-16 w-16 rounded-full object-cover border-3 border-gray-700">
-      </button>
-      <div id="box" class="absolute top-full right-0 mt-2 bg-gray-500 border-5 border-gray-700 p-4 w-48 z-50 hidden">
-        <button type="button" class="font-bold text-gray-50">Log out</button>
+        </button>
+        <div id="box" class="absolute top-full right-0 mt-2 bg-gray-500 border-5 border-gray-700 p-4 w-48 z-50 hidden">
+          <button type="button" class="font-bold text-gray-50">Log out</button>
+        </div>
+      </div>
+    </div>
+    
+    <br>
+
+    <div class="w-1/2  felx flex-col items-center text-gray-50 text-center mx-auto px-5 border-gray-700 bg-gray-500 border-5 ">
+      <h1 class="md:text-5xl text-3xl  font-milker">Play as a guest</h1>
+      <div class="mx-auto">
+        <br>
+        <form action=""class = "flex flex-col items-start ">
+          <label for="guestUsername" class="md:text-3xl text-2xl ">Username: </label>
+          <input type="text" name="guestUsername" maxlength="15" id="guestUsername" class="w-[16ch] text-center text-xl bg-gray-400 border-5 border-gray-700 font-milker">
+        </form>
+        <br>
       </div>
     </div>
 
-
-
-  </div>
-  <br>
-  <div class="w-1/2  felx flex-col items-center text-gray-50 text-center mx-auto px-5 border-gray-700 bg-gray-500 border-5 ">
-    <h1 class="md:text-5xl text-3xl  font-milker">Play as a guest</h1>
-    <div class="mx-auto">
-      <br>
-      <form action=""class = "flex flex-col items-start ">
-        <label for="guestUsername" class="md:text-3xl text-2xl ">Username: </label>
-        <input type="text" name="guestUsername" maxlength="15" id="guestUsername" class="w-[16ch] text-center text-xl bg-gray-400 border-5 border-gray-700 font-milker">
-      </form>
-      <br>
-    </div>
-  </div>
-
-
-
-  <br>
-  <div class="w-1/2  felx flex-col items-center text-gray-50 text-center mx-auto px-5 border-gray-700 bg-gray-500 border-5 ">
     <br>
-    <h1 class="md:text-5xl text-3xl  font-milker">Join with code</h1>
+
+    <div class="w-1/2  felx flex-col items-center text-gray-50 text-center mx-auto px-5 border-gray-700 bg-gray-500 border-5 ">
+      <br>
+      <h1 class="md:text-5xl text-3xl  font-milker">Join with code</h1>
       <br>
       <div>
-        <form action="" class="flex flex-row justify-center gap-2">
+        <form action="room.html" class="flex flex-row justify-center gap-2">
           <input type="text" name="Code" id="Code" placeholder="- - - -"  maxlength="4" class="w-[5ch] text-center text-5xl bg-gray-400 border-5 border-gray-700 font-milker">
-          <br>
-          <button type="submit"
-              class="text-5xl px-6 bg-gray-500 text-gray-50 border-5 border-gray-700 font-milker hover:bg-gray-400 cursor-pointer">
-              PLAY
-          </button>
-        </form> 
+          <button type="submit" id="PlayButton" class="text-5xl px-6 bg-gray-500 text-gray-50 border-5 border-gray-700 font-milker hover:bg-gray-400 cursor-pointer">PLAY</button>
+        </form>
       </div>
       <br>
-  </div>
-  
-  <br>
-  <div class="w-1/2  felx flex-col items-center text-gray-50 text-center mx-auto px-5 border-gray-700 bg-gray-500 border-5 ">
+    </div>
+
     <br>
-    <h1 class="md:text-5xl text-3xl  font-milker">Host</h1>
-    <br>
+    <div class="w-1/2  felx flex-col items-center text-gray-50 text-center mx-auto px-5 border-gray-700 bg-gray-500 border-5 ">
+      <br>
+      <h1 class="md:text-5xl text-3xl  font-milker">Host</h1>
+      <br>
       <div>
-        <form action="">
+        <form action="room.html">
           <label for="publicRoom">Public, anyone can join</label>
           <input type="checkbox" name="publicRoom" id="publicRoom">
 
-          <button type="submit"
-              class="text-5xl px-6 bg-gray-500 text-gray-50 border-5 border-gray-700 font-milker hover:bg-gray-400 cursor-pointer">
-              host room
+          <button type="submit" name="host" value="1" id="HostButton"
+            class="text-5xl px-6 bg-gray-500 text-gray-50 border-5 border-gray-700 font-milker hover:bg-gray-400 cursor-pointer">
+            host room
           </button>
         </form> 
 
         <br>
       </div>
-  </div>
-<script>
-  let isLogedin = false;
-  const page = window.location.pathname.split("/").pop();
+    </div>
 
-    if (page === "" || page === "index.html") {
-      const home = document.getElementById("home");
-       home.classList.add("pointer-events-none", "opacity-50");
-    }
-    
-    function profile() {
-      if(!isLogedin){
-        document.location.href ="login.html";
-      } 
-      else{
-        document.getElementById("box").classList.toggle("hidden");
+    <script>
+      let isLogedin = false;
+      const page = window.location.pathname.split("/").pop();
+
+      if (page === "" || page === "index.html") {
+        const home = document.getElementById("home");
+        home.classList.add("pointer-events-none", "opacity-50");
       }
-    }
-   document.getElementById("profileButton").onclick = () => profile();
 
-</script>
-</body>
+      function profile() {
+        if(!isLogedin){
+          document.location.href ="login.html";
+        } 
+        else{
+          document.getElementById("box").classList.toggle("hidden");
+        }
+      }
+      document.getElementById("profileButton").onclick = () => profile();
+
+
+    </script>
+  </body>
 </html>

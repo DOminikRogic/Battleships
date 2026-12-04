@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="hr" style="font-size: clamp(12px, 1vw, 40px);">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battleships</title>
+
+    <style type="text/tailwindcss">
+      @font-face {
+        font-family: "Milker";
+        src: url("milker/Milker.otf");
+      }
+
+      @theme {
+        --font-milker: "Milker", sans-serif;
+      }
+      .led {
+        display: inline-block;
+        width: 16px; height: 16px; border-radius: 50%;
+        background: #2a2a2a;                 /* unlit */
+        box-shadow: inset 0 0 3px #000;
+      }
+      .led-green {
+        background: radial-gradient(circle at 35% 35%, #c8ffc8, #20e020 45%, #006400 100%);
+        box-shadow: 0 0 6px 2px rgba(40, 255, 40, 0.7);
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+
+  <body class="min-h-screen flex flex-col overflow-x-hidden" style="background-image: url(background.png); background-size: cover; background-position: center;">
+ <div class="bg-gray-500 flex flex-row items-center justify-between px-5 border-b-gray-700 border-b-5 h-25">
+      <a href="index.html" id="home"><img src="home.png" alt="" class="h-16 w-16 rounded-full object-cover border-3 border-gray-700"></a>
+      <h1 class="md:text-5xl text-3xl text-gray-50 font-milker">Battleships</h1>
+      <div class="relative">
+        <button type="button" id="profileButton" class="cursor-pointer ">
+          <img src="profilepic.png" alt="profilepic" class="h-16 w-16 rounded-full object-cover border-3 border-gray-700">
+        </button>
+
+        <div id="box" class="absolute top-full right-0 mt-2 bg-gray-500 border-5 border-gray-700 p-4 w-48 z-50 hidden">
+          <button type="button" class="font-bold text-gray-50">Log out</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 flex-1 flex items-center justify-center gap-10">
+      <div class=" absolute left-0 top-0 mt-27 sm:ml-10 md:ml-20 w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 border-5">
+        <h1 class="md:text-3xl text-xl text-gray-50 font-milker">Place your ships: </h1>
+        <h1 id="StartCountdown"class="md:text-3xl text-xl text-gray-50 font-milker">60 </h1>
+      </div>
+    <div class="w-[min(42vw,75vh)] aspect-square bg-gray-500 border-5 border-gray-700 p-5">
+        <div id="myBoard" class="size-full bg-gray-600 border-5 border-gray-700 grid grid-cols-10 grid-rows-10"></div>
+    </div>
+
+    <div class="w-[min(42vw,75vh)] aspect-square bg-gray-500 border-5 border-gray-700 p-5">
+        <div id="enemyBoard" class="size-full bg-gray-600 border-5 border-gray-700 grid grid-cols-10 grid-rows-10"></div>
+    </div>
+    
+</div>
+<div class="mb-5 mx-auto w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 border-5">
+        <h1 class="md:text-3xl text-xl text-gray-50 font-milker">placholder for offered ships </h1>
+   
+</div>
+<script>
+    function createBoard(board) {
+        for (let row = 0; row < 10; row++) {
+            for (let col = 0; col < 10; col++) {
+                const cell = document.createElement("div");
+                cell.className = "border border-gray-700 hover:bg-gray-400 cursor-pointer";
+                cell.dataset.row = row;
+                cell.dataset.col = col;
+                board.appendChild(cell);
+            }
+        }
+    }
+
+    const myBoard = document.getElementById("myBoard");
+    const enemyBoard = document.getElementById("enemyBoard");
+
+    createBoard(myBoard);
+    createBoard(enemyBoard);
+
+    // only the enemy board is clickable, that's where you shoot
+    enemyBoard.classList.add("cursor-pointer");
+    enemyBoard.onclick = (e) => {
+        const cell = e.target;
+        if (!cell.dataset.row) return;
+        console.log("Fire at", cell.dataset.row, cell.dataset.col);
+    };
+    let timeLeft = 60;
+const countdown = document.getElementById("StartCountdown");
+
+const timer = setInterval(() => {
+    timeLeft--;
+    countdown.textContent = timeLeft;
+    if (timeLeft <= 0) {
+        clearInterval(timer);   // stop counting
+        // placement over: start the game
+    }
+}, 1000);
+</script>
+  </body>
+</html>

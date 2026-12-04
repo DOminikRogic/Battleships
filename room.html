@@ -65,7 +65,8 @@
     </div>
 
     <script>
-      const isHost = false;
+      const params = new URLSearchParams(window.location.search);
+      const isHost = params.get("host") === "1";
       let isReady = false;
 
       const readyBtn = document.getElementById("ReadyButton");
