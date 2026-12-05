@@ -14,6 +14,7 @@
       @theme {
         --font-milker: "Milker", sans-serif;
       }
+
       .led {
         display: inline-block;
         width: 16px; height: 16px; border-radius: 50%;
@@ -27,33 +28,22 @@
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="header.js"></script>
   </head>
 
   <body class="min-h-screen flex flex-col overflow-x-hidden" style="background-image: url(background.png); background-size: cover; background-position: center;">
-    <div class="bg-gray-500 flex flex-row items-center justify-between px-5 border-b-gray-700 border-b-5 h-25">
-      <a href="index.html" id="home"><img src="home.png" alt="" class="h-16 w-16 rounded-full object-cover border-3 border-gray-700"></a>
-      <h1 class="md:text-5xl text-3xl text-gray-50 font-milker">Battleships</h1>
-      <div class="relative">
-        <button type="button" id="profileButton" class="cursor-pointer ">
-          <img src="profilepic.png" alt="profilepic" class="h-16 w-16 rounded-full object-cover border-3 border-gray-700">
-        </button>
+    <site-header></site-header>
 
-        <div id="box" class="absolute top-full right-0 mt-2 bg-gray-500 border-5 border-gray-700 p-4 w-48 z-50 hidden">
-          <button type="button" class="font-bold text-gray-50">Log out</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="mt-4 flex-1 flex flex-row items-center justify-center gap-16 relative">
-      <div class=" absolute left-0 top-1 sm:ml-10 md:ml-20 w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 border-5">
-        <h1 class="md:text-3xl text-xl text-gray-50 font-milker">room CODE: </h1>
-        <h1 id="roomCode" class="md:text-3xl text-xl text-gray-50 font-milker">abcd</h1>
+    <div class="mt-4 flex-1 flex flex-row items-center justify-center gap-4 sm:gap-16 relative">
+      <div class="absolute left-0 top-1 ml-4 sm:ml-10 md:ml-20 w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 border-5">
+        <span class="md:text-3xl text-xl text-gray-50 font-milker">room CODE: </span>
+        <span id="roomCode" class="md:text-3xl text-xl text-gray-50 font-milker">abcd</span>
       </div>
 
-      <img src="blackShip.png" alt="blackShip" class=" lg:w-3/5 w-1/2 -scale-x-100">
-      <img src="redShip.png" alt="redShip" class="lg:w-3/5 w-1/2">
+      <img src="blackShip.png" alt="Black ship" class="lg:w-3/5 w-1/2 -scale-x-100">
+      <img src="redShip.png" alt="Red ship" class="lg:w-3/5 w-1/2">
 
-      <div class=" absolute left-max right-max bottom-1 w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 mb-2 border-5">
+      <div class="absolute left-1/2 -translate-x-1/2 bottom-1 w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 mb-2 border-5">
         <button type="button" id="ReadyButton" class="flex items-center gap-3 cursor-pointer">
           <span class="font-milker text-gray-50 lg:text-4xl text-2xl">Ready</span>
           <span id="readyLed" class="led"></span>
@@ -73,17 +63,19 @@
       const startBtn = document.getElementById("StartButton");
       const readyLed = document.getElementById("readyLed");
 
+      const code = params.get("Code");
+      if (code) {
+        document.getElementById("roomCode").textContent = code.toUpperCase();
+      }
+
       if (isHost) {
         startBtn.classList.remove("hidden");
         readyBtn.classList.add("hidden");
         isReady = true;
-      } else {
-        startBtn.classList.add("hidden");
-        readyBtn.classList.remove("hidden");
       }
 
       startBtn.onclick = () => {
-        document.location.href = "game.html";
+        window.location.href = "game.html";
       };
 
       readyBtn.onclick = () => {

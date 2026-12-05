@@ -14,91 +14,222 @@
       @theme {
         --font-milker: "Milker", sans-serif;
       }
-      .led {
-        display: inline-block;
-        width: 16px; height: 16px; border-radius: 50%;
-        background: #2a2a2a;                 /* unlit */
+
+      .radar-led {
+        width: 55%; aspect-ratio: 1; border-radius: 50%;
+        background: #1a1a1a;
         box-shadow: inset 0 0 3px #000;
+        transition: background 0.3s ease-out, box-shadow 0.3s ease-out;
       }
-      .led-green {
-        background: radial-gradient(circle at 35% 35%, #c8ffc8, #20e020 45%, #006400 100%);
-        box-shadow: 0 0 6px 2px rgba(40, 255, 40, 0.7);
-      }
+      .radar-led.led-col    { background: #1f5f1f; }                     /* dim green: column preview */
+      .radar-led.led-target { background: #40ff40; box-shadow: 0 0 8px 3px rgba(64,255,64,.7); }
+      .radar-led.led-wait   { background: #40ff40; animation: blink .4s infinite; }
+      .radar-led.led-hit    { background: #ff3030; box-shadow: 0 0 8px 3px rgba(255,48,48,.7); }
+      .radar-led.led-miss   { background: #f0f0f0; }
+
+      @keyframes blink { 50% { opacity: .15; } }
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="header.js"></script>
   </head>
 
   <body class="min-h-screen flex flex-col overflow-x-hidden" style="background-image: url(background.png); background-size: cover; background-position: center;">
- <div class="bg-gray-500 flex flex-row items-center justify-between px-5 border-b-gray-700 border-b-5 h-25">
-      <a href="index.html" id="home"><img src="home.png" alt="" class="h-16 w-16 rounded-full object-cover border-3 border-gray-700"></a>
-      <h1 class="md:text-5xl text-3xl text-gray-50 font-milker">Battleships</h1>
-      <div class="relative">
-        <button type="button" id="profileButton" class="cursor-pointer ">
-          <img src="profilepic.png" alt="profilepic" class="h-16 w-16 rounded-full object-cover border-3 border-gray-700">
-        </button>
+    <site-header></site-header>
 
-        <div id="box" class="absolute top-full right-0 mt-2 bg-gray-500 border-5 border-gray-700 p-4 w-48 z-50 hidden">
-          <button type="button" class="font-bold text-gray-50">Log out</button>
+    <!-- countdown above the boards -->
+    <div class="mt-4 mx-auto w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 border-5">
+      <span class="md:text-3xl text-xl text-gray-50 font-milker">Place your ships: </span>
+      <span id="StartCountdown" class="md:text-3xl text-xl text-gray-50 font-milker">60</span>
+    </div>
+
+    <!-- phones/tablets: boards stacked; large screens: side by side -->
+    <div class="mt-4 mb-5 flex-1 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-10">
+
+      <!-- left column: your board + ship tray -->
+      <div class="w-[min(90vw,70vh)] lg:w-[min(42vw,calc(100vh-22rem))] flex flex-col">
+        <div class="w-full aspect-square bg-gray-500 border-5 border-gray-700 p-5">
+          <div id="myBoard" class="size-full bg-gray-600 border-5 border-gray-700 grid grid-cols-11 grid-rows-11"></div>
+        </div>
+        <div id="shipTray" class="mt-4 flex flex-wrap justify-center gap-3"></div>
+      </div>
+
+      <!-- right column: radar + fire form -->
+      <div class="w-[min(90vw,70vh)] lg:w-[min(42vw,calc(100vh-22rem))] flex flex-col">
+        <div class="w-full aspect-square bg-gray-500 border-5 border-gray-700 p-5">
+          <div id="radar" class="size-full bg-gray-700 border-5 border-gray-700 grid grid-cols-11 grid-rows-11 place-items-center"></div>
+        </div>
+
+        <!-- hidden until placement ends -->
+        <div id="firePanel" class="mt-4 hidden">
+          <form id="fireForm" class="flex gap-2 justify-center">
+            <input id="target" maxlength="3" placeholder="A1"
+                   class="w-[5ch] text-center text-4xl uppercase bg-gray-400 border-5 border-gray-700 font-milker">
+            <button type="submit" class="text-4xl px-6 bg-gray-500 text-gray-50 border-5 border-gray-700 font-milker hover:bg-gray-400 cursor-pointer">
+              FIRE
+            </button>
+          </form>
         </div>
       </div>
     </div>
 
-    <div class="mt-4 flex-1 flex items-center justify-center gap-10">
-      <div class=" absolute left-0 top-0 mt-27 sm:ml-10 md:ml-20 w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 border-5">
-        <h1 class="md:text-3xl text-xl text-gray-50 font-milker">Place your ships: </h1>
-        <h1 id="StartCountdown"class="md:text-3xl text-xl text-gray-50 font-milker">60 </h1>
-      </div>
-    <div class="w-[min(42vw,75vh)] aspect-square bg-gray-500 border-5 border-gray-700 p-5">
-        <div id="myBoard" class="size-full bg-gray-600 border-5 border-gray-700 grid grid-cols-10 grid-rows-10"></div>
-    </div>
+    <script>
+      const letters = "ABCDEFGHIJ";
 
-    <div class="w-[min(42vw,75vh)] aspect-square bg-gray-500 border-5 border-gray-700 p-5">
-        <div id="enemyBoard" class="size-full bg-gray-600 border-5 border-gray-700 grid grid-cols-10 grid-rows-10"></div>
-    </div>
-    
-</div>
-<div class="mb-5 mx-auto w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 border-5">
-        <h1 class="md:text-3xl text-xl text-gray-50 font-milker">placholder for offered ships </h1>
-   
-</div>
-<script>
-    function createBoard(board) {
-        for (let row = 0; row < 10; row++) {
-            for (let col = 0; col < 10; col++) {
-                const cell = document.createElement("div");
-                cell.className = "border border-gray-700 hover:bg-gray-400 cursor-pointer";
-                cell.dataset.row = row;
-                cell.dataset.col = col;
-                board.appendChild(cell);
-            }
+      // ---------- boards ----------
+
+      function makeLabel(text) {
+        const label = document.createElement("span");
+        label.textContent = text;
+        label.className = "font-milker text-gray-50 text-xl flex items-center justify-center";
+        return label;
+      }
+
+      // builds an 11x11 grid: labels on top and left, real cells everywhere else
+      function buildGrid(board, makeCell) {
+        for (let row = 0; row <= 10; row++) {
+          for (let col = 0; col <= 10; col++) {
+            if (row === 0 && col === 0) board.appendChild(makeLabel(""));               // empty corner
+            else if (row === 0)        board.appendChild(makeLabel(letters[col - 1]));  // A–J
+            else if (col === 0)        board.appendChild(makeLabel(row));               // 1–10
+            else                       board.appendChild(makeCell(letters[col - 1], row));
+          }
         }
-    }
+      }
 
-    const myBoard = document.getElementById("myBoard");
-    const enemyBoard = document.getElementById("enemyBoard");
+      // your own board: plain cells
+      const myBoard = document.getElementById("myBoard");
+      buildGrid(myBoard, (letter, row) => {
+        const cell = document.createElement("div");
+        cell.className = "size-full border border-gray-700 hover:bg-gray-400 cursor-pointer";
+        cell.dataset.cell = letter + row;
+        return cell;
+      });
 
-    createBoard(myBoard);
-    createBoard(enemyBoard);
+      // the radar: LEDs
+      const radar = document.getElementById("radar");
+      buildGrid(radar, (letter, row) => {
+        const led = document.createElement("span");
+        led.className = "radar-led col-" + letter;
+        led.dataset.cell = letter + row;
+        return led;
+      });
 
-    // only the enemy board is clickable, that's where you shoot
-    enemyBoard.classList.add("cursor-pointer");
-    enemyBoard.onclick = (e) => {
-        const cell = e.target;
-        if (!cell.dataset.row) return;
-        console.log("Fire at", cell.dataset.row, cell.dataset.col);
-    };
-    let timeLeft = 60;
-const countdown = document.getElementById("StartCountdown");
+      // ---------- ship tray ----------
 
-const timer = setInterval(() => {
-    timeLeft--;
-    countdown.textContent = timeLeft;
-    if (timeLeft <= 0) {
-        clearInterval(timer);   // stop counting
-        // placement over: start the game
-    }
-}, 1000);
-</script>
+      const ships = [
+        { name: "Carrier",    size: 5 },
+        { name: "Battleship", size: 4 },
+        { name: "Cruiser",    size: 3 },
+        { name: "Submarine",  size: 3 },
+        { name: "Destroyer",  size: 2 },
+      ];
+
+      let selectedShip = null;
+      const shipTray = document.getElementById("shipTray");
+
+      for (const ship of ships) {
+        const card = document.createElement("button");
+        card.type = "button";
+       card.className = "bg-gray-500 border-3 border-gray-700 px-3 py-1 flex flex-col items-center gap-1 cursor-pointer hover:bg-gray-400 disabled:opacity-30 disabled:cursor-default";
+
+        const name = document.createElement("span");
+        name.textContent = ship.name;
+        name.className = "font-milker text-gray-50 md:text-lg text-base";
+        card.appendChild(name);
+
+        // one small square per cell the ship takes up
+        const blocks = document.createElement("div");
+        blocks.className = "flex gap-1";
+        for (let i = 0; i < ship.size; i++) {
+          const block = document.createElement("span");
+          block.className = "size-3 bg-gray-300 border border-gray-700";
+          blocks.appendChild(block);
+        }
+        card.appendChild(blocks);
+
+        card.onclick = () => {
+          document.querySelectorAll("#shipTray button")
+            .forEach(c => c.classList.remove("ring-4", "ring-green-400"));
+          card.classList.add("ring-4", "ring-green-400");
+          selectedShip = { ...ship, card };   // remember which ship and which card
+        };
+
+        shipTray.appendChild(card);
+      }
+
+      // ---------- firing ----------
+
+      const targetInput = document.getElementById("target");
+
+      function clearHighlight() {
+        document.querySelectorAll(".led-col, .led-target")
+          .forEach(led => led.classList.remove("led-col", "led-target"));
+      }
+
+      // turns "A4" into the matching LED, or null if it isn't a valid cell
+      function getLed(text) {
+        const letter = text[0];
+        const number = Number(text.slice(1));
+        if (!letter || !letters.includes(letter)) return null;
+        if (!(number >= 1 && number <= 10)) return null;
+        return document.getElementsByClassName("col-" + letter)[number - 1];
+      }
+
+      // runs on every keystroke
+      targetInput.addEventListener("input", () => {
+        clearHighlight();
+        const text = targetInput.value.toUpperCase();
+        const letter = text[0];
+        if (!letter || !letters.includes(letter)) return;
+
+        for (const led of document.getElementsByClassName("col-" + letter)) {
+          led.classList.add("led-col");
+        }
+        const led = getLed(text);
+        if (led) {
+          led.classList.remove("led-col");
+          led.classList.add("led-target");
+        }
+      });
+
+      document.getElementById("fireForm").onsubmit = (e) => {
+        e.preventDefault();
+        const led = getLed(targetInput.value.toUpperCase());
+        if (!led) return;
+        if (led.classList.contains("led-hit") || led.classList.contains("led-miss")) return;
+
+        clearHighlight();
+        targetInput.value = "";
+        led.classList.add("led-wait");
+
+        // FAKE SERVER for now
+        setTimeout(() => {
+          const hit = Math.random() < 0.3;
+          led.classList.remove("led-wait");
+          led.classList.add(hit ? "led-hit" : "led-miss");
+        }, 1500);
+      };
+
+      // ---------- phases ----------
+
+      // placement over: hide the tray, show the fire form
+      function startBattle() {
+        shipTray.classList.add("hidden");
+        document.getElementById("firePanel").classList.remove("hidden");
+      }
+
+      let timeLeft = 60;
+      const countdown = document.getElementById("StartCountdown");
+
+      const timer = setInterval(() => {
+        timeLeft--;
+        countdown.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);   // stop counting
+          startBattle();
+        }
+      }, 1000);
+    </script>
   </body>
 </html>
