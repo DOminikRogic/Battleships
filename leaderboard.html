@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="hr" style="font-size: clamp(12px, 1vw, 40px);">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard</title>
+
+    <style type="text/tailwindcss">
+      @font-face {
+        font-family: "Milker";
+        src: url("milker/Milker.otf");
+      }
+
+      @theme {
+        --font-milker: "Milker", sans-serif;
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="header.js"></script>
+  </head>
+
+  <body style="background-image: url(background.png); background-size: cover; background-position: center;">
+    <site-header></site-header>
+
+    <br>
+
+    <div class="w-11/12 sm:w-3/4 lg:w-1/2 mx-auto mb-5 bg-gray-500 text-gray-50 border-5 border-gray-700 p-5">
+      <h2 class="md:text-5xl text-3xl font-milker text-center mb-5">Leaderboard</h2>
+
+      <table class="w-full text-center md:text-xl text-base">
+        <thead>
+          <tr class="font-milker border-b-5 border-gray-700">
+            <th class="py-2">#</th>
+            <th class="py-2 text-left">Player</th>
+            <th class="py-2">Wins</th>
+            <th class="py-2">Losses</th>
+            <th class="py-2">Win %</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </div>
+
+    <script>
+      // FAKE DATA until the server exists
+      const players = [
+        { name: "AdmiralKrab",   wins: 42, losses: 11 },
+        { name: "TorpedoTina",   wins: 37, losses: 20 },
+        { name: "SeaDog99",      wins: 35, losses: 9  },
+        { name: "DepthCharge",   wins: 28, losses: 30 },
+        { name: "CaptainSquid",  wins: 24, losses: 15 },
+        { name: "Sonarboy",      wins: 19, losses: 22 },
+        { name: "MissAlot",      wins: 12, losses: 31 },
+        { name: "LittleTugboat", wins: 8,  losses: 4  },
+      ];
+
+      // most wins first
+      players.sort((a, b) => b.wins - a.wins);
+
+      const medalColors = ["text-yellow-300", "text-gray-200", "text-orange-400"];   // gold, silver, bronze
+      const body = document.getElementById("leaderboardBody");
+
+      players.forEach((player, i) => {
+        const games = player.wins + player.losses;
+        const winRate = games > 0 ? Math.round(player.wins / games * 100) : 0;
+
+        const row = document.createElement("tr");
+        row.className = "border-b border-gray-700 odd:bg-gray-600/40";
+        row.innerHTML = `
+          <td class="py-2 font-milker ${medalColors[i] ?? ""}">${i + 1}</td>
+          <td class="py-2 text-left font-bold">${player.name}</td>
+          <td class="py-2">${player.wins}</td>
+          <td class="py-2">${player.losses}</td>
+          <td class="py-2">${winRate}%</td>`;
+        body.appendChild(row);
+      });
+    </script>
+  </body>
+</html>

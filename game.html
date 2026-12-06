@@ -35,10 +35,10 @@
   </head>
 
   <body class="min-h-screen flex flex-col overflow-x-hidden" style="background-image: url(background.png); background-size: cover; background-position: center;">
-    <site-header></site-header>
+    <site-header ></site-header>
 
     <!-- countdown above the boards -->
-    <div class="mt-4 mx-auto w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 border-5">
+    <div id="CountdownWindow" class="mt-4 mx-auto w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 border-5">
       <span class="md:text-3xl text-xl text-gray-50 font-milker">Place your ships: </span>
       <span id="StartCountdown" class="md:text-3xl text-xl text-gray-50 font-milker">60</span>
     </div>
@@ -51,7 +51,11 @@
         <div class="w-full aspect-square bg-gray-500 border-5 border-gray-700 p-5">
           <div id="myBoard" class="size-full bg-gray-600 border-5 border-gray-700 grid grid-cols-11 grid-rows-11"></div>
         </div>
-        <div id="shipTray" class="mt-4 flex flex-wrap justify-center gap-3"></div>
+        <div id="shipTray" class="mt-4 flex flex-wrap justify-center gap-3">
+          <button type="button" id="rotateButton" class="bg-gray-500 border-3 border-gray-700 px-3 py-1 font-milker text-gray-50 md:text-lg text-base cursor-pointer hover:bg-gray-400">
+            Rotate (R)
+          </button>
+        </div>
       </div>
 
       <!-- right column: radar + fire form -->
@@ -74,6 +78,8 @@
     </div>
 
     <script>
+      
+
       const letters = "ABCDEFGHIJ";
 
       // ---------- boards ----------
@@ -101,7 +107,7 @@
       const myBoard = document.getElementById("myBoard");
       buildGrid(myBoard, (letter, row) => {
         const cell = document.createElement("div");
-        cell.className = "size-full border border-gray-700 hover:bg-gray-400 cursor-pointer";
+        cell.className = "size-full border border-gray-700";
         cell.dataset.cell = letter + row;
         return cell;
       });
@@ -131,7 +137,7 @@
       for (const ship of ships) {
         const card = document.createElement("button");
         card.type = "button";
-       card.className = "bg-gray-500 border-3 border-gray-700 px-3 py-1 flex flex-col items-center gap-1 cursor-pointer hover:bg-gray-400 disabled:opacity-30 disabled:cursor-default";
+        card.className = "bg-gray-500 border-3 border-gray-700 px-3 py-1 flex flex-col items-center gap-1 cursor-pointer hover:bg-gray-400 disabled:opacity-30 disabled:cursor-default";
 
         const name = document.createElement("span");
         name.textContent = ship.name;
@@ -155,8 +161,103 @@
           selectedShip = { ...ship, card };   // remember which ship and which card
         };
 
-        shipTray.appendChild(card);
+        shipTray.insertBefore(card, document.getElementById("rotateButton"));   // cards go before the Rotate button
       }
+
+      // ---------- placing ships ----------
+
+      let horizontal = true;           // current direction, R or the Rotate button flips it
+      const occupied = new Map();      // "A4" -> "Carrier", which cell belongs to which ship
+      let placedCount = 0;
+      let hoveredCell = null;          // remembered so rotating can redraw the preview
+
+      function getCell(id) {
+        return myBoard.querySelector(`[data-cell="${id}"]`);
+      }
+
+      // the cells a ship would cover, starting at "letter+row" and going right or down
+      // returns the cells that are on the board, and whether the ship fits completely
+      function shipCells(startId, size) {
+        const col = letters.indexOf(startId[0]);
+        const row = Number(startId.slice(1));
+        const cells = [];
+        for (let i = 0; i < size; i++) {
+          const c = horizontal ? col + i : col;
+          const r = horizontal ? row : row + i;
+          if (c > 9 || r > 10) break;              // ran off the board
+          cells.push(letters[c] + r);
+        }
+        const fits = cells.length === size && cells.every(id => !occupied.has(id));
+        return { cells, fits };
+      }
+
+      function clearPreview() {
+        myBoard.querySelectorAll(".preview-ok, .preview-bad")
+          .forEach(c => c.classList.remove("preview-ok", "preview-bad", "bg-green-500/60", "bg-red-500/60"));
+      }
+
+      function showPreview() {
+        clearPreview();
+        if (!selectedShip || !hoveredCell) return;
+        const { cells, fits } = shipCells(hoveredCell, selectedShip.size);
+        for (const id of cells) {
+          if (occupied.has(id)) continue;          // don't paint over ships already placed
+          getCell(id).classList.add(fits ? "preview-ok" : "preview-bad", fits ? "bg-green-500/60" : "bg-red-500/60");
+        }
+      }
+
+      function rotate() {
+        horizontal = !horizontal;
+        showPreview();
+      }
+
+      myBoard.addEventListener("mouseover", (e) => {
+        const cell = e.target.closest("[data-cell]");
+        if (!cell) return;
+        hoveredCell = cell.dataset.cell;
+        showPreview();
+      });
+
+      myBoard.addEventListener("mouseleave", () => {
+        hoveredCell = null;
+        clearPreview();
+      });
+
+      myBoard.addEventListener("click", (e) => {
+        const cell = e.target.closest("[data-cell]");
+        if (!cell || !selectedShip) return;
+
+        const { cells, fits } = shipCells(cell.dataset.cell, selectedShip.size);
+        if (!fits) return;
+
+        clearPreview();
+        cells.forEach((id, i) => {
+          occupied.set(id, selectedShip.name);
+          const c = getCell(id);
+          c.classList.add("bg-gray-300");
+          // round the two ends so it looks like a hull from above
+          if (i === 0)                c.classList.add(horizontal ? "rounded-l-full" : "rounded-t-full");
+          if (i === cells.length - 1) c.classList.add(horizontal ? "rounded-r-full" : "rounded-b-full");
+        });
+
+        selectedShip.card.disabled = true;
+        selectedShip.card.classList.remove("ring-4", "ring-green-400");
+        selectedShip = null;
+        placedCount++;
+
+        if (placedCount === ships.length) {
+          clearInterval(timer);
+          startBattle();
+        }
+      });
+
+      document.getElementById("rotateButton").onclick = rotate;
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "r" || e.key === "R") {
+          if (document.activeElement === targetInput) return;   // don't rotate while typing a coordinate
+          rotate();
+        }
+      });
 
       // ---------- firing ----------
 
@@ -216,11 +317,13 @@
       // placement over: hide the tray, show the fire form
       function startBattle() {
         shipTray.classList.add("hidden");
+        document.getElementById("CountdownWindow").classList.add("hidden");
         document.getElementById("firePanel").classList.remove("hidden");
       }
 
       let timeLeft = 60;
       const countdown = document.getElementById("StartCountdown");
+
 
       const timer = setInterval(() => {
         timeLeft--;

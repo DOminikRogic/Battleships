@@ -71,5 +71,45 @@
         <br>
       </div>
     </div>
+      <br>
+    <div class="w-11/12 sm:w-3/4 lg:w-1/2 flex flex-col items-center text-gray-50 text-center mx-auto px-5 border-gray-700 bg-gray-500 border-5">
+      <br>
+      <h2 class="md:text-5xl text-3xl font-milker">Public rooms</h2>
+      <br>
+      <div id="publicRooms" class="w-full flex flex-col gap-2"></div>
+      <br>
+    </div>
+
+    <br>
+
+    <a href="leaderboard.html" class="block w-fit mx-auto mb-5 md:text-4xl text-2xl px-6 bg-gray-500 text-gray-50 border-5 border-gray-700 font-milker hover:bg-gray-400">
+      Leaderboard
+    </a>
+
+    <script>
+      isLoggedIn = true;
+      // FAKE DATA until the server exists
+      const publicRooms = [
+        { code: "KRAB", host: "AdmiralKrab" },
+        { code: "WAVE", host: "TorpedoTina" },
+        { code: "SHIP", host: "Guest_4821" },
+      ];
+
+      const roomList = document.getElementById("publicRooms");
+
+      if (publicRooms.length === 0) {
+        roomList.innerHTML = `<p class="md:text-xl text-base text-gray-300">No public rooms right now. Host one!</p>`;
+      }
+
+      for (const room of publicRooms) {
+        const row = document.createElement("div");
+        row.className = "flex flex-row items-center justify-between gap-3 bg-gray-600/40 border-3 border-gray-700 px-4 py-2";
+        row.innerHTML = `
+          <span class="md:text-3xl text-xl font-milker">${room.code}</span>
+          <span class="md:text-xl text-base text-gray-300 truncate">${room.host}</span>
+          <a href="room.html?Code=${room.code}" class="md:text-2xl text-lg px-4 font-milker border-3 border-gray-700 hover:bg-gray-400">JOIN</a>`;
+        roomList.appendChild(row);
+      }
+    </script>
   </body>
 </html>
