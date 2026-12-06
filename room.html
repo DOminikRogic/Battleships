@@ -8,7 +8,7 @@
     <style type="text/tailwindcss">
       @font-face {
         font-family: "Milker";
-        src: url("milker/Milker.otf");
+        src: url("fonts/milker/Milker.otf");
       }
 
       @theme {
@@ -28,10 +28,10 @@
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <script src="header.js"></script>
+    <script src="js/header.js"></script>
   </head>
 
-  <body class="min-h-screen flex flex-col overflow-x-hidden" style="background-image: url(background.png); background-size: cover; background-position: center;">
+  <body class="min-h-screen flex flex-col overflow-x-hidden" style="background-image: url(img/background.png); background-size: cover; background-position: center;">
     <site-header></site-header>
 
     <div class="mt-4 flex-1 flex md:flex-row flex-col items-center justify-center gap-4 sm:gap-16 relative">
@@ -40,8 +40,8 @@
         <span id="roomCode" class="md:text-3xl text-xl text-gray-50 font-milker">abcd</span>
       </div>
 
-      <img src="blackShip.png" alt="Black ship" class="lg:w-3/5 w-3/4 -scale-x-100">
-      <img src="redShip.png" alt="Red ship" class="lg:w-3/5 w-3/4">
+      <img src="img/blackShip.png" alt="Black ship" class="lg:w-3/5 w-3/4 -scale-x-100">
+      <img src="img/redShip.png" alt="Red ship" class="lg:w-3/5 w-3/4">
 
       <div class="absolute left-1/2 -translate-x-1/2 bottom-1 w-fit bg-gray-500 flex flex-row gap-2 items-center px-5 border-gray-700 mb-2 border-5">
         <button type="button" id="ReadyButton" class="flex items-center gap-3 cursor-pointer">

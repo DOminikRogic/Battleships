@@ -8,7 +8,7 @@
     <style type="text/tailwindcss">
       @font-face {
         font-family: "Milker";
-        src: url("milker/Milker.otf");
+        src: url("fonts/milker/Milker.otf");
       }
 
       @theme {
@@ -17,10 +17,10 @@
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <script src="header.js"></script>
+    <script src="js/header.js"></script>
   </head>
 
-  <body style="background-image: url(background.png); background-size: cover; background-position: center;">
+  <body style="background-image: url(img/background.png); background-size: cover; background-position: center;">
     <site-header></site-header>
 
     <br>
@@ -28,9 +28,9 @@
     <!-- player card -->
     <div class="relative w-11/12 sm:w-3/4 lg:w-1/2 mx-auto bg-gray-500 text-gray-50 border-5 border-gray-700 p-5 flex flex-col sm:flex-row items-center gap-5">
       <button type="button" id="editProfile" class="absolute right-3 top-3 cursor-pointer opacity-80 hover:opacity-100">
-        <img src="edit.png" alt="Edit profile" class="size-10">
+        <img src="img/edit.png" alt="Edit profile" class="size-10">
     </button>
-      <img src="profilepic.png" alt="Profile picture" class="h-28 w-28 rounded-full object-cover border-5 border-gray-700">
+      <img src="img/profilepic.png" alt="Profile picture" class="h-28 w-28 rounded-full object-cover border-5 border-gray-700">
       <div class="text-center sm:text-left">
         <h2 id="username" class="md:text-5xl text-3xl font-milker">Player</h2>
         <p id="memberSince" class="md:text-xl text-base text-gray-300"></p>
@@ -66,7 +66,7 @@
     <h2 class="md:text-4xl text-2xl font-milker text-center">Edit profile</h2>
 
     <div class="flex flex-col items-center gap-2">
-      <img id="avatarPreview" src="profilepic.png" alt="New picture" class="size-28 rounded-full object-cover border-5 border-gray-700">
+      <img id="avatarPreview" src="img/profilepic.png" alt="New picture" class="size-28 rounded-full object-cover border-5 border-gray-700">
       <label for="avatarInput" class="cursor-pointer underline">Change picture</label>
       <input type="file" id="avatarInput" name="avatar" accept="image/*" class="hidden">
     </div>

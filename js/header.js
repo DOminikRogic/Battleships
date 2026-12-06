@@ -9,13 +9,13 @@ class SiteHeader extends HTMLElement {
 
     this.innerHTML = `
       <div class="bg-gray-500 flex flex-row items-center justify-between px-3 sm:px-5 border-b-gray-700 border-b-5 h-20 sm:h-25">
-        <a href="index.html" id="home"><img src="home.png" alt="Home" class="h-12 w-12 sm:h-16 sm:w-16 rounded-full object-cover border-3 border-gray-700"></a>
+        <a href="index.html" id="home"><img src="img/home.png" alt="Home" class="h-12 w-12 sm:h-16 sm:w-16 rounded-full object-cover border-3 border-gray-700"></a>
 
         <h1 class="text-2xl sm:text-3xl md:text-5xl text-gray-50 font-milker">Battleships</h1>
 
         <div class="relative">
           <button type="button" id="profileButton" class="cursor-pointer">
-            <img src="profilepic.png" alt="Profile" class="h-12 w-12 sm:h-16 sm:w-16 rounded-full object-cover border-3 border-gray-700">
+            <img src="img/profilepic.png" alt="Profile" class="h-12 w-12 sm:h-16 sm:w-16 rounded-full object-cover border-3 border-gray-700">
           </button>
           <div id="box" class="absolute top-full right-0 mt-2 bg-gray-500 border-5 border-gray-700 p-4 w-48 z-50 hidden flex-col gap-2">
             <a href="profile.html" class="font-bold text-gray-50 hover:underline">Profile</a>
