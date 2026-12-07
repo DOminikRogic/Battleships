@@ -1,8 +1,6 @@
 // Shared site header. Use it on any page with: <site-header></site-header>
 // Load this file in the <head> WITHOUT defer, so the header exists before the page's own scripts run.
 
-let isLoggedIn = localStorage.getItem("loggedIn") === "true";
-
 class SiteHeader extends HTMLElement {
   connectedCallback() {
     this.className = "block";   // custom tags are inline by default
@@ -14,13 +12,17 @@ class SiteHeader extends HTMLElement {
         <h1 class="text-2xl sm:text-3xl md:text-5xl text-gray-50 font-milker">Battleships</h1>
 
         <div class="relative">
-          <button type="button" id="profileButton" class="cursor-pointer">
+          <button type="button" id="profileButton" aria-controls="box" aria-expanded="false" class="cursor-pointer">
             <img src="img/profilepic.png" alt="Profile" class="h-12 w-12 sm:h-16 sm:w-16 rounded-full object-cover border-3 border-gray-700">
           </button>
           <div id="box" class="absolute top-full right-0 mt-2 bg-gray-500 border-5 border-gray-700 p-4 w-48 z-50 hidden flex-col gap-2">
-            <a href="profile.html" class="font-bold text-gray-50 hover:underline">Profile</a>
-            <button type="button" id="logoutButton" class="font-bold text-gray-50 text-left cursor-pointer hover:underline">Log out</button>
+            <a href="profile.php" class="font-bold text-gray-50 hover:underline">Profile</a>
+            <form action="logout.php" method="post">
+              <input type="hidden" name="csrf_token">
+              <button type="submit" class="font-bold text-gray-50 text-left cursor-pointer hover:underline">Log out</button>
+            </form>
           </div>
+          <p id="sessionError" role="alert" hidden class="absolute top-full right-0 mt-2 bg-gray-700 text-gray-50 p-2 w-48 z-50">Could not check your session. Try again.</p>
         </div>
       </div>`;
 
@@ -30,21 +32,41 @@ class SiteHeader extends HTMLElement {
       this.querySelector("#home").classList.add("pointer-events-none", "opacity-50");
     }
 
-    // profile button: go to login, or open the menu if logged in
-    this.querySelector("#profileButton").onclick = () => {
-      if (!isLoggedIn) {
-        window.location.href = "login.html";
-      } else {
-        const box = this.querySelector("#box");
-        box.classList.toggle("hidden");
-        box.classList.toggle("flex");   // swap hidden <-> flex, so the links stack when it's open
-      }
-    };
+    const profileButton = this.querySelector("#profileButton");
+    const menu = this.querySelector("#box");
+    const sessionError = this.querySelector("#sessionError");
 
-    // log out: forget the login and go home
-    this.querySelector("#logoutButton").onclick = () => {
-      localStorage.removeItem("loggedIn");
-      window.location.href = "index.html";
+    profileButton.onclick = async () => {
+      if (profileButton.getAttribute("aria-expanded") === "true") {
+        menu.classList.replace("flex", "hidden");
+        profileButton.setAttribute("aria-expanded", "false");
+        return;
+      }
+
+      profileButton.disabled = true;
+      sessionError.hidden = true;
+      try {
+        // Check the server on each open so changes from other tabs are picked up.
+        const response = await fetch("session.php", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Session request failed");
+        }
+
+        const session = await response.json();
+        if (!session.loggedIn) {
+          window.location.href = "login.php";
+          return;
+        }
+
+        // Submit the session token with the logout form.
+        menu.querySelector('[name="csrf_token"]').value = session.csrfToken;
+        menu.classList.replace("hidden", "flex");
+        profileButton.setAttribute("aria-expanded", "true");
+      } catch {
+        sessionError.hidden = false;
+      } finally {
+        profileButton.disabled = false;
+      }
     };
   }
 }

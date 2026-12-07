@@ -1,3 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/auth.php';
+startAuthSession();
+
+// Check the session before rendering account details, including on direct visits.
+if (!isset($_SESSION['user'])) {
+    redirectTo('login.php');
+}
+
+$user = $_SESSION['user'];
+$memberSince = (new DateTimeImmutable($user['created_at']))->format('j. n. Y.');
+?>
 <!DOCTYPE html>
 <html lang="hr" style="font-size: clamp(12px, 1vw, 40px);">
   <head>
@@ -32,8 +47,8 @@
     </button>
       <img src="img/profilepic.png" alt="Profile picture" class="h-28 w-28 rounded-full object-cover border-5 border-gray-700">
       <div class="text-center sm:text-left">
-        <h2 id="username" class="md:text-5xl text-3xl font-milker">Player</h2>
-        <p id="memberSince" class="md:text-xl text-base text-gray-300"></p>
+        <h2 id="username" class="md:text-5xl text-3xl font-milker"><?= escapeHtml($user['username']) ?></h2>
+        <p class="md:text-xl text-base text-gray-300">Member since <?= escapeHtml($memberSince) ?></p>
       </div>
     </div>
 
@@ -57,7 +72,9 @@
             <th class="py-2">Date</th>
           </tr>
         </thead>
-        <tbody id="historyBody"></tbody>
+        <tbody id="historyBody">
+          <tr id="emptyHistory"><td colspan="4" class="py-2 text-gray-300">No matches yet.</td></tr>
+        </tbody>
       </table>
     </div>
 
@@ -83,21 +100,11 @@
   </form>
 </div>
     <script>
-      // FAKE DATA until the server exists
+      // Reuse the server-rendered username in the editor. Match history is pending game integration.
       const profile = {
-        username: "AdmiralKrab",
-        memberSince: "1. 12. 2026.",
-        matches: [
-          { opponent: "TorpedoTina",  won: true,  shots: 48, hits: 17, date: "6. 12. 2026." },
-          { opponent: "SeaDog99",     won: false, shots: 61, hits: 14, date: "5. 12. 2026." },
-          { opponent: "CaptainSquid", won: true,  shots: 39, hits: 17, date: "5. 12. 2026." },
-          { opponent: "Guest_4821",   won: true,  shots: 55, hits: 17, date: "3. 12. 2026." },
-          { opponent: "DepthCharge",  won: false, shots: 70, hits: 15, date: "2. 12. 2026." },
-        ],
+        username: document.getElementById("username").textContent,
+        matches: [],
       };
-
-      document.getElementById("username").textContent = profile.username;
-      document.getElementById("memberSince").textContent = "Member since " + profile.memberSince;
 
       // ---------- stats, all worked out from the match list ----------
       const games = profile.matches.length;
@@ -126,6 +133,7 @@
 
       // ---------- match history ----------
       const historyBody = document.getElementById("historyBody");
+      document.getElementById("emptyHistory").hidden = games > 0;
       for (const match of profile.matches) {
         const accuracy = Math.round(match.hits / match.shots * 100);
         const row = document.createElement("tr");
